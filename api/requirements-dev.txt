@@ -1,0 +1,5 @@
+# Enough to run the tests. No torch needed: the tests use a fake engine.
+fastapi==0.115.6
+numpy>=1.26,<3
+httpx==0.28.1
+pytest==8.3.4

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transformer X-ray</title>
+  <meta name="description" content="Type a sentence and see the tokens, attention and embeddings inside a transformer model.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="masthead">
+    <div>
+      <h1>Transformer X&#8209;ray</h1>
+      <p class="lede">Type a sentence. See how a language model splits it, which words it looks at, and how meaning shifts layer by layer.</p>
+    </div>
+    <p class="status" id="status" data-state="loading" role="status" aria-live="polite">
+      <span class="dot" aria-hidden="true"></span><span id="status-text">Connecting to the model</span>
+    </p>
+  </header>
+
+  <main>
+    <form id="scan-form" class="scan" autocomplete="off">
+      <label for="text" class="visually-hidden">Sentence to scan</label>
+      <input id="text" name="text" type="text" maxlength="500" required
+             value="The animal didn't cross the street because it was too tired.">
+      <button id="scan-btn" type="submit">Scan</button>
+    </form>
+    <div class="samples" aria-label="Example sentences">
+      <button type="button" data-sample="The animal didn't cross the street because it was too tired.">Who is “it”? (tired)</button>
+      <button type="button" data-sample="The animal didn't cross the street because it was too wide.">Who is “it”? (wide)</button>
+      <button type="button" data-sample="Nairobi is the capital city of [MASK].">Fill the [MASK]</button>
+      <button type="button" data-sample="She deposited cash at the bank, then sat by the river bank.">Two kinds of bank</button>
+    </div>
+    <p class="error" id="error" role="alert" hidden></p>
+
+    <section class="film" id="results" hidden>
+      <div class="block">
+        <h2>Tokens</h2>
+        <p class="hint">The model never sees words, only these pieces. Hover one to trace its attention.</p>
+        <ol class="tokens" id="tokens"></ol>
+        <p class="hint" id="truncated" hidden>Long sentence: only the first tokens were scanned.</p>
+      </div>
+
+      <div class="block">
+        <div class="block-head">
+          <h2>Attention</h2>
+          <div class="controls">
+            <label class="slider">Layer <output id="layer-out">1</output>
+              <input id="layer" type="range" min="1" max="6" value="1">
+            </label>
+            <label class="check"><input id="skip-special" type="checkbox" checked> Hide [CLS] and [SEP]</label>
+          </div>
+        </div>
+        <div class="heads" id="heads" role="radiogroup" aria-label="Attention head"></div>
+        <div class="attention">
+          <figure>
+            <svg id="lines" role="img" aria-label="Attention lines between tokens"></svg>
+            <figcaption>Each line is how much the left word looks at the right word.</figcaption>
+          </figure>
+          <figure class="grid-wrap">
+            <canvas id="grid" aria-label="Attention heatmap"></canvas>
+            <div class="tip" id="tip" hidden></div>
+            <figcaption>Rows look at columns. Brighter means more attention.</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head">
+          <h2>Meaning map</h2>
+          <div class="controls">
+            <label class="slider">Layer <output id="emb-out">0</output>
+              <input id="emb-layer" type="range" min="0" max="6" value="0">
+            </label>
+            <button type="button" id="play" class="ghost">Play</button>
+          </div>
+        </div>
+        <p class="hint">Every token squashed to 2D. Layer 0 is each word alone; later layers mix in context, so related words drift together.</p>
+        <svg id="map" viewBox="0 0 960 420" role="img" aria-label="Token embeddings in 2D"></svg>
+      </div>
+
+      <div class="block" id="mask-block" hidden>
+        <h2>Model’s guesses for [MASK]</h2>
+        <div id="masks"></div>
+      </div>
+    </section>
+
+    <section class="empty" id="empty">
+      <p>Press <strong>Scan</strong> to look inside the model.</p>
+    </section>
+  </main>
+
+  <footer>
+    <span id="model-name">distilbert-base-uncased</span>
+    <a href="https://github.com/leonkoome4-rgb/transformer-xray">Source on GitHub</a>
+  </footer>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
